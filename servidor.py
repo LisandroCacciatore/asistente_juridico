@@ -17,8 +17,10 @@ import csv
 import datetime
 import hmac
 import io
+import json
 import os
 import sys
+import time
 import uuid
 import threading
 import traceback
@@ -692,6 +694,76 @@ def api_reporte_csv():
         content="\ufeff" + salida.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="' + nombre + '"'},
+    )
+
+
+# --- Fase B, epica 1: traer novedades (solo lectura) ---------------
+# Un solo trabajo de lectura por vez, y un tiempo minimo entre pedidos:
+# el monitor abre SISFE, y no se lo puede castigar con pedidos repetidos.
+TRAER_COOLDOWN_SEG = 300
+_RUTA_COOLDOWN = os.path.join(BASE, "data", "traer_novedades.json")
+
+
+def _leer_cooldown():
+    try:
+        with open(_RUTA_COOLDOWN, encoding="utf-8") as f:
+            return float(json.load(f).get("ts", 0))
+    except Exception:
+        return 0.0
+
+
+def _escribir_cooldown(ts):
+    try:
+        os.makedirs(os.path.dirname(_RUTA_COOLDOWN), exist_ok=True)
+        tmp = _RUTA_COOLDOWN + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"ts": ts}, f)
+        os.replace(tmp, _RUTA_COOLDOWN)
+    except Exception:
+        traceback.print_exc()
+
+
+@app.post("/api/faseb/pedido")
+def api_faseb_pedido(d: DatosAccion, request: Request):
+    """Pedido del portal. La lista cerrada se aplica aca adentro."""
+    if getattr(request.state, "origen", "") != "portal":
+        return JSONResponse(
+            {"ok": False, "error": "Este pedido es solo para el portal."},
+            status_code=403,
+        )
+    datos = d.datos or {}
+    accion = datos.get("accion", "")
+    try:
+        interna = faseb_acciones.resolver(accion)
+    except faseb_acciones.AccionNoPermitida as e:
+        return JSONResponse({"ok": False, "error": str(e)}, status_code=400)
+
+    if interna == "traer_novedades":
+        for j in JOBS.values():
+            if j.get("tipo") == "traer_novedades" and j.get("status") in ("corriendo", "esperando"):
+                return JSONResponse(
+                    {"ok": False, "error": "Ya hay una lectura de SISFE en curso."},
+                    status_code=409,
+                )
+        ahora = time.time()
+        falta = TRAER_COOLDOWN_SEG - (ahora - _leer_cooldown())
+        if falta > 0:
+            return JSONResponse(
+                {"ok": False, "error": f"Espera {int(falta)} s antes de volver a pedir."},
+                status_code=409,
+            )
+        _escribir_cooldown(ahora)
+
+        def trabajo(pausar):
+            import monitor_playwright
+            return monitor_playwright.ciclo()
+
+        job_id = _lanzar("traer_novedades", "", trabajo)
+        return {"ok": True, "job_id": job_id}
+
+    return JSONResponse(
+        {"ok": False, "error": "Accion sin implementar desde el portal."},
+        status_code=400,
     )
 
 

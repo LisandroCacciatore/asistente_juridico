@@ -67,7 +67,9 @@ def test_token_ausente_rechazado(monkeypatch):
 
 
 def test_lista_cerrada_del_portal():
-    assert faseb_acciones.ACCIONES_PORTAL == frozenset({"firmar_lote", "presentar"})
+    assert faseb_acciones.ACCIONES_PORTAL == frozenset(
+        {"traer_novedades", "firmar_lote", "presentar"}
+    )
 
 
 def test_presentar_se_traduce_a_notificar_sisfe():
