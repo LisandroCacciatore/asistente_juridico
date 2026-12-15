@@ -136,6 +136,29 @@ Coincido con tu orden. Cada una es una rama y un PR.
 | 4 | `presentar` | idempotencia, modo ensayo, confirmación | doble de `sisfe_notificar`, nunca SISFE | presentación doble o a medias | 4 |
 | 5 | Auditoría unificada | cruce por id de trabajo | pedido y ejecución con el mismo id | registros que no se correlacionan | 2 |
 
+### Variables `PORTAL_*` instaladas (épica 0, 15/12/2026)
+
+Valores que quedaron en el `config.py` real:
+
+```
+PORTAL_DB               os.path.join(<dir del repo>, "portal.db")
+PORTAL_UPLOADS          os.path.join(<dir del repo>, "portal_uploads")
+PORTAL_HOST             127.0.0.1
+PORTAL_PUERTO           8100
+PORTAL_SECRETO          48 caracteres aleatorios
+PORTAL_COOKIE_SEGURA    False          (True sólo con TLS)
+PORTAL_SESION_HORAS     12
+PORTAL_ORIGENES         ["http://127.0.0.1:8100", "http://localhost:8100"]
+PORTAL_MAX_SUBIDA_MB    20
+PORTAL_HASH             "argon2"       <-- NO "sha256"
+PORTAL_ADMINISTRADORES  []
+```
+
+**Corrección:** el plan había propuesto `PORTAL_HASH = "sha256"`, y ese valor **no
+existe** en el código: `portal/auth.py` sólo acepta `argon2` o `bcrypt`. El primer
+arranque real falló con `ErrorConfiguracion: PORTAL_HASH desconocido: 'sha256'`.
+Quedó en `argon2`, que es el que está instalado.
+
 **Total: ~14 días de trabajo de Hermes**, que en calendario son **≈3 semanas**:
 la épica 4 necesita una ventana de prueba real con Santiago y Jr, y esa ventana
 manda el ritmo, no el código.
