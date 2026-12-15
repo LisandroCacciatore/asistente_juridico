@@ -18,6 +18,7 @@ Variables en config.py:
     MAIL_DESDE  remitente visible (si falta, se usa SMTP_USER)
 """
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 
@@ -64,7 +65,7 @@ def enviar(asunto, cuerpo, destinatarios, cfg=None, smtp_cls=None):
     cls = smtp_cls or smtplib.SMTP
     try:
         with cls(c["host"], c["port"], timeout=20) as s:
-            s.starttls()
+            s.starttls(context=ssl.create_default_context())
             s.login(c["user"], c["password"])
             s.send_message(msg)
     except ErrorSMTP:

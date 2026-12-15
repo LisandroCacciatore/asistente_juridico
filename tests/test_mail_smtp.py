@@ -38,7 +38,8 @@ class SMTPFalso:
     def __exit__(self, *a):
         return False
 
-    def starttls(self):
+    def starttls(self, context=None):
+        self.contexto = context
         self.llamadas.append("starttls")
 
     def login(self, user, password):
@@ -122,3 +123,15 @@ def test_error_no_expone_la_password():
     with pytest.raises(mail_smtp.ErrorSMTP) as e:
         mail_smtp.enviar("asunto", "cuerpo", ["a@b.test"], cfg=CFG, smtp_cls=SMTPQueRechaza)
     assert CFG["password"] not in str(e.value)
+
+
+def test_starttls_verifica_certificado():
+    """No se asume que smtplib verifique: el contexto lo exige explicitamente."""
+    import ssl
+
+    SMTPFalso.instancias.clear()
+    mail_smtp.enviar("asunto", "cuerpo", ["a@b.test"], cfg=CFG, smtp_cls=SMTPFalso)
+    ctx = SMTPFalso.instancias[0].contexto
+    assert ctx is not None, "starttls() se llamo sin context"
+    assert ctx.verify_mode == ssl.CERT_REQUIRED
+    assert ctx.check_hostname is True
