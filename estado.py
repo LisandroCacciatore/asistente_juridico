@@ -441,8 +441,13 @@ def marcar_cargada_sisfe(id_cedula, detalle="", descripcion="", identidad=None):
 def marcar_presentada(id_cedula, identidad=None):
     """
     Marca la cédula como presentada Y borra los PDF locales (original y
-    firmado) — ya cumplieron su función. El registro de que existieron
-    y qué pasó con ellos queda en el log de acciones, no en el disco.
+    firmado). El registro de que existieron y qué pasó con ellos queda en el
+    log de acciones, no en el disco.
+
+    OJO: este borrado es el comportamiento actual del código, NO una decisión
+    confirmada por el estudio. Un estudio suele querer conservar localmente lo
+    que presentó. Pendiente de definir con Santiago: si pide conservarlos, hay
+    que sacar el borrado de acá.
     """
     cedula = obtener_cedula(id_cedula) or {}
     _actualizar(id_cedula, estado="presentada", fecha_presentada=_ahora())
