@@ -223,3 +223,18 @@ No hay que revertir código: el modo compatible está pensado para eso.
 - Que el asistente se mude a la nube.
 - Presentar sin confirmación humana.
 - Bot de WhatsApp y criterios de urgencia.
+
+## 9. Instalacion en la PC de Santiago: tarea futura (15/12/2026)
+
+**Decision (15/12/2026):** se cierra todo en la maquina de Lisandro y se migra
+despues en conjunto. Por ahora **no hay VPS**, no se migra la web y **no se
+instala nada en la PC de Santiago**. Objetivo: costo cero.
+
+La instalacion queda como tarea futura, con estos pasos:
+
+1. Seguir `docs/INSTALACION-PC.md` (requisitos, config propio, perfil de Chrome,
+   claves, arranque, prueba de punta a punta).
+2. `pip install -r requirements.txt` en esa PC.
+3. Generar alli `TOKEN_ASISTENTE` y (si corre el portal) `TOKEN_PORTAL`,
+   sin imprimirlos.
+4. Probar que un POST sin token da 401 y que el dashboard carga.
