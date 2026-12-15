@@ -289,7 +289,7 @@ def generar_pdf_estandar(datos, ruta):
 def generar_pdf_peritos(datos, ruta):
     """Cédula al perito designado: la común + los arts. 78 y 79 del CPL.
 
-    Verificada contra una cédula real del SISFE (Juzgado de Primera Instancia
+    Verificada contra una caratula inventada para el test (Juzgado de Primera Instancia
     de Distrito en lo Laboral de la Localidad de Reconquista). El decreto que
     se notifica es el acta del sorteo; lo que agrega la cédula es la intimación
     a aceptar el cargo y la transcripción de los dos artículos.
@@ -305,7 +305,7 @@ def generar_pdf_peritos(datos, ruta):
 def generar_pdf_audiencia_51(datos, ruta):
     """Cédula que notifica la audiencia del Art. 51: la común + los arts. 51, 52 y 66.
 
-    Verificada contra una cédula real del SISFE (Juzgado en lo Laboral Nº 8 de
+    Verificada contra una caratula inventada para el test (Juzgado en lo Laboral Nº 8 de
     Rosario, 07/04/2026). Santiago definió el 16/09/2026 que esta cédula es la
     común más la transcripción de los artículos — no un documento aparte.
 
@@ -325,8 +325,8 @@ def generar_pdf_audiencia_51(datos, ruta):
 # ============================================================
 #  Bus Federal (Ley 22.172)
 # ------------------------------------------------------------
-#  Es un formulario, no una carta: el modelo es de una cédula real del SISFE
-#  (QUIROGA C/ DEMOART ART SA, notificación a una empresa de CABA, 2 páginas).
+#  Es un formulario, no una carta: el modelo es de una caratula inventada para el test
+#  (GONZALEZ C/ ART EJEMPLO, notificación a una empresa de CABA, 2 páginas).
 # ============================================================
 
 # Domicilio de los tribunales para el exhorto. Verificado: Rosario, Balcarce
@@ -450,7 +450,7 @@ def _bloque_firma_bus_federal():
 def generar_pdf_bus_federal(datos, ruta):
     """Cédula Bus Federal (Ley 22.172) para notificar fuera de Santa Fe.
 
-    Sigue el modelo de una cédula real del SISFE (2 páginas): los datos del
+    Sigue el modelo de una caratula inventada para el test (2 páginas): los datos del
     tribunal exhortante y del receptor, la clave de acceso al expediente, la
     carátula, el destinatario con su CUIT, el objeto, y en la segunda página el
     recuadro que completa el oficial notificador con las dos firmas.

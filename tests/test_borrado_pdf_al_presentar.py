@@ -25,7 +25,7 @@ import estado  # noqa: E402
 import sesion  # noqa: E402
 
 CUIJ = "21-00000011-1"
-CARATULA = "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL"
+CARATULA = "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL"
 
 
 @pytest.fixture(autouse=True)
