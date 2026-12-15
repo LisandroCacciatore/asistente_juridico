@@ -696,7 +696,7 @@ const STAGES = [
   {key:"presentado",cap:"Presentado"}
 ];
 // Índice de la última etapa cumplida, según el estado de la cédula.
-const REACHED = { generada:1, firmada:3, presentada:5 };
+const REACHED = { generada:1, firmada:3, precargada:5, presentada:5 };
 
 // Lista de pasos: primero los por venir (con la aclaración de cada puerta),
 // después los ya cumplidos (atenuados, con ✓).
@@ -821,7 +821,7 @@ function filaCedula(c, cerrada){
 function renderFilas(){
   const firmar     = cedulas.filter(c=>c.estado==="generada");
   const presentar  = cedulas.filter(c=>c.estado==="firmada");
-  const presentadas= cedulas.filter(c=>c.estado==="presentada");
+  const presentadas= cedulas.filter(c=>c.estado==="presentada"||c.estado==="precargada");
 
   document.getElementById("firmar").innerHTML = firmar.length
     ? firmar.map(c=>filaCedula(c)).join("")
@@ -1271,6 +1271,26 @@ async function upload(id, identidad){
 /* El abogado apretó NOTIFICAR en el portal y lo confirma acá: recién ahí
    la cédula queda presentada y el servidor borra los PDF locales. */
 async function confirmarNotificada(id){
+  // Aviso antes de cerrar: al confirmar se BORRAN los PDF locales y no se
+  // puede deshacer. Sin este paso, un clic apurado borra el archivo.
+  const c = getCed(id);
+  openModal(`
+    <div class="modal-head">
+      <h3>Cerrar la cédula</h3>
+      <p>${esc(c?c.caratula:"")}</p>
+    </div>
+    <div class="modal-body">
+      <div class="gate-box"><b>Se va a borrar el PDF.</b> Al confirmar, la cédula
+        queda presentada y los PDF locales (original y firmado) se eliminan.
+        <b>No se puede deshacer.</b></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn sign" onclick="confirmarNotificadaDeVerdad('${id}')">Sí, cerrar</button>
+    </div>`);
+}
+
+async function confirmarNotificadaDeVerdad(id){
   if(!SERVER){
     const c=getCed(id); c.estado='presentada'; delete c.sisfe_cargada;
     renderListas(); toast("✓ Notificada (demo)"); return;

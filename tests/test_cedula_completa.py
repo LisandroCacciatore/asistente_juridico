@@ -163,7 +163,7 @@ def test_pdf_estandar_fuero_civil(tmp_path, base):
 
 
 def test_pdf_imprime_el_domicilio_tambien_en_persona_juridica(tmp_path, base):
-    """Una cédula real del SISFE imprime el domicilio de una S.R.L. (16/09/2026).
+    """Una caratula inventada para el test imprime el domicilio de una S.R.L. (16/09/2026).
 
     Antes se suprimía por ser persona jurídica. En el Art. 51 ese domicilio no
     es decorativo: el artículo manda citar a las partes "en el real".
@@ -311,7 +311,7 @@ def test_c51_no_imprime_la_fecha_arriba_ni_la_duplica(tmp_path, caso51):
 # ============================================================
 #  Cédula de peritos: la común + los arts. 78 y 79 (16/09/2026)
 # ------------------------------------------------------------
-#  Comparada contra una cédula real del SISFE (designación de un perito,
+#  Comparada contra una caratula inventada para el test (designación de un perito,
 #  Juzgado de Primera Instancia de Distrito en lo Laboral de la Localidad de
 #  Reconquista). Los datos del caso real no se copian: los de abajo son
 #  ficticios.
@@ -373,7 +373,7 @@ def test_peritos_cierra_como_la_comun(tmp_path, caso_perito):
 # ============================================================
 #  Bus Federal (Ley 22.172), alineada el 16/09/2026
 # ------------------------------------------------------------
-#  Modelo: cédula real del SISFE (QUIROGA C/ DEMOART ART SA, notificación a
+#  Modelo: caratula inventada para el test (GONZALEZ C/ ART EJEMPLO, notificación a
 #  EMPRESA DEMO S.A. en CABA). Era un documento distinto: ahora es el
 #  formulario del portal, con el exhorto, la clave de acceso, el objeto y en
 #  la segunda página el bloque del oficial notificador.
@@ -411,7 +411,7 @@ def test_bus_federal_arma_el_formulario_del_portal(tmp_path):
         "secretario": "Dra. Paula Nydia Hechem",
         "prosecretario": "Dra. Aldana Lucrecia Viele",
         "clave_acceso": "3864",
-        "caratula": "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
+        "caratula": "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
         "cuij": "21-00000011-1",
         "destinatario_nombre": "EMPRESA DEMO S.A.",
         "destinatario_cuit": "30-00000044-4",

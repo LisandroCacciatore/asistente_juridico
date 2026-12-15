@@ -35,7 +35,7 @@ import sisfe_notificar as sn  # noqa: E402
 
 @pytest.mark.parametrize("entrada, esperado", [
     ("21-00000011-1", "21-00000011-1"),
-    ("CUIJ 21-00000011-1 (QUIROGA)", "21-00000011-1"),
+    ("CUIJ 21-00000011-1 (GONZALEZ)", "21-00000011-1"),
     ("21000000111", "21-00000011-1"),          # sin guiones, como se escribe a mano
     ("  21-00000011-1  ", "21-00000011-1"),
     ("", ""),
@@ -48,8 +48,8 @@ def test_normalizar_cuij(entrada, esperado):
 
 def test_verificar_expediente_el_mismo_no_avisa_nada():
     ok, avisos = sn.verificar_expediente(
-        "21-00000011-1", "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
-        "21-00000011-1", "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
+        "21-00000011-1", "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
+        "21-00000011-1", "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
     )
     assert ok is True
     assert avisos == []
@@ -58,14 +58,14 @@ def test_verificar_expediente_el_mismo_no_avisa_nada():
 def test_verificar_expediente_bloquea_si_el_cuij_no_coincide():
     """Notificar el expediente equivocado no se deshace con un botón."""
     ok, avisos = sn.verificar_expediente(
-        "21-00000011-1", "QUIROGA C/ DEMOART", "21-99999999-9", "OTRO C/ OTRO",
+        "21-00000011-1", "GONZALEZ C/ ART EJEMPLO", "21-99999999-9", "OTRO C/ OTRO",
     )
     assert ok is False
     assert "21-99999999-9" in avisos[0] and "21-00000011-1" in avisos[0]
 
 
 def test_verificar_expediente_bloquea_si_no_puedo_leer_el_cuij_de_la_pantalla():
-    ok, avisos = sn.verificar_expediente("21-00000011-1", "QUIROGA C/ DEMOART", "", "")
+    ok, avisos = sn.verificar_expediente("21-00000011-1", "GONZALEZ C/ ART EJEMPLO", "", "")
     assert ok is False
     assert "No pude leer el CUIJ" in avisos[0]
 
@@ -74,8 +74,8 @@ def test_verificar_expediente_la_caratula_distinta_avisa_pero_no_bloquea():
     """El portal escribe la carátula a su manera; bloquear por eso trabaría
     casos válidos. Avisa y decide el abogado."""
     ok, avisos = sn.verificar_expediente(
-        "21-00000011-1", "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
-        "21-00000011-1", "QUIROGA c/ DEMOART ART S.A.",
+        "21-00000011-1", "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
+        "21-00000011-1", "GONZALEZ c/ ART EJEMPLO",
     )
     assert ok is True
     assert len(avisos) == 1 and "carátula" in avisos[0].lower()
@@ -83,8 +83,8 @@ def test_verificar_expediente_la_caratula_distinta_avisa_pero_no_bloquea():
 
 def test_verificar_expediente_la_puntuacion_no_cuenta_como_diferencia():
     ok, avisos = sn.verificar_expediente(
-        "21-00000011-1", "QUIROGA, DAMIÁN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
-        "21-00000011-1", "QUIROGA DAMIAN SERGIO C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
+        "21-00000011-1", "GONZALEZ, DAMIÁN SERGIO C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
+        "21-00000011-1", "GONZALEZ DAMIAN SERGIO C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
     )
     assert ok is True and avisos == []
 

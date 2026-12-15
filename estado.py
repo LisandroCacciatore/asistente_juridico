@@ -423,7 +423,7 @@ def cadena_de(id_cedula):
 
 
 def marcar_cargada_sisfe(id_cedula, detalle="", descripcion="", identidad=None):
-    """La cédula quedó cargada en el SISFE, esperando el clic en NOTIFICAR.
+    """La cédula quedó precargada en SISFE, esperando el clic en NOTIFICAR (15/12/2026).
 
     OJO: no se cambia `estado`. El dashboard dibuja tres estados (generada
     → firmada → presentada) y meter uno nuevo haría que la cédula
@@ -432,8 +432,8 @@ def marcar_cargada_sisfe(id_cedula, detalle="", descripcion="", identidad=None):
     el dato de que ya está cargada en el portal.
     """
     cedula = obtener_cedula(id_cedula) or {}
-    _actualizar(id_cedula, sisfe_cargada=True, sisfe_fecha=_ahora(),
-                sisfe_descripcion=descripcion)
+    _actualizar(id_cedula, estado="precargada", sisfe_cargada=True,
+                sisfe_fecha=_ahora(), sisfe_descripcion=descripcion)
     registrar_log("cargada_en_sisfe", id_cedula, cedula.get("caratula", ""),
                   cedula.get("cuij", ""), detalle or descripcion, identidad=identidad)
 
@@ -443,6 +443,12 @@ def marcar_presentada(id_cedula, identidad=None):
     Marca la cédula como presentada Y borra los PDF locales (original y
     firmado) — ya cumplieron su función. El registro de que existieron
     y qué pasó con ellos queda en el log de acciones, no en el disco.
+
+    Confirmado por Lisandro el 15/12/2026: los PDFs de las cédulas presentadas
+    se borran. El borrado ocurre SOLO cuando la persona confirma que presentó
+    en SISFE (`marcar_notificada`), nunca al hacer clic: si la presentación
+    falla o queda dudosa, el PDF se conserva. Queda el registro (fecha, estado,
+    identidad), no el archivo.
     """
     cedula = obtener_cedula(id_cedula) or {}
     _actualizar(id_cedula, estado="presentada", fecha_presentada=_ahora())
@@ -495,3 +501,11 @@ def registrar_cedula(cedula):
         data["cedulas"].append(cedula)
     _mutar(mod)
     registrar_log("generada", cedula["id"], cedula.get("caratula", ""), cedula.get("cuij", ""))
+
+
+def marcar_dudosa(id_cedula, motivo=""):
+    """Marca la cedula como dudosa: hay que revisarla a mano. No se reintenta sola."""
+    cedula = obtener_cedula(id_cedula) or {}
+    _actualizar(id_cedula, estado="dudosa", motivo_dudoso=motivo)
+    registrar_log("dudosa", id_cedula, cedula.get("caratula", ""),
+                  cedula.get("cuij", ""), motivo)

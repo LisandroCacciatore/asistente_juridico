@@ -49,7 +49,7 @@ def _aislado(tmp_path, monkeypatch):
 
 def _cedula(id_cedula="quiroga_000001", cadena=""):
     estado.registrar_cedula({
-        "id": id_cedula, "caratula": "QUIROGA C/ DEMOART ART SA S/ ENFERMEDAD LABORAL",
+        "id": id_cedula, "caratula": "GONZALEZ C/ ART EJEMPLO S/ ENFERMEDAD LABORAL",
         "cuij": "21-00000011-1", "ruta_pdf": "", "ruta_firmada": "", "estado": "generada",
         "identidad_cadena": cadena,
     })
