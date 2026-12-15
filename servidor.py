@@ -193,30 +193,46 @@ COLA = faseb_cola.Cola(faseb_cola.RUTA_POR_DEFECTO)
 
 
 def _registrar_cola(accion, *args, **kwargs):
-    """Toda escritura en la cola pasa por acá: si falla, se loguea y sigue."""
+    """Toda escritura en la cola pasa por acá: si falla, se loguea y sigue.
+
+    El error NO puede quedar solo en la consola: si la cola falla en silencio,
+    los trabajos quedan sin rastro y nadie se entera. Queda en `log_acciones`.
+    """
     try:
         return accion(*args, **kwargs)
-    except Exception:
+    except Exception as e:
         traceback.print_exc()
+        try:
+            estado.registrar_log(
+                "cola_error", "", detalle=f"{type(e).__name__}: {e}"[:200]
+            )
+        except Exception:
+            traceback.print_exc()
         return None
 
 
-def _pausar_factory(job_id):
+def _pausar_factory(job_id, job_cola=None):
     """Devuelve una función de pausa que, en vez de esperar ENTER en
     consola, marca el trabajo como 'esperando' y bloquea hasta que el
     dashboard llame a /api/continuar/{job_id}. Se puede llamar varias
     veces dentro de un mismo trabajo (ej: login + PIN por documento
-    en el modo lote)."""
+    en el modo lote).
+
+    `job_cola` es el id del trabajo en la cola persistente: `Cola.crear`
+    genera su propio id, que no es el `job_id` de JOBS.
+    """
     def pausar(mensaje):
         job = JOBS[job_id]
         job["message"] = mensaje
         job["status"] = "esperando"
         job["event"].clear()
-        _registrar_cola(COLA.pasar, job_id, "esperando_humano", mensaje[:200])
+        if job_cola:
+            _registrar_cola(COLA.pasar, job_cola, "esperando_humano", mensaje[:200])
         job["event"].wait()          # se destraba desde el dashboard
         job["status"] = "corriendo"
         job["message"] = ""
-        _registrar_cola(COLA.pasar, job_id, "corriendo")
+        if job_cola:
+            _registrar_cola(COLA.pasar, job_cola, "corriendo")
     return pausar
 
 
@@ -231,18 +247,25 @@ def _lanzar(tipo, id_cedula, trabajo, identidad=None):
         "status": "corriendo", "message": "", "event": threading.Event(),
         "result": None, "error": None, "tipo": tipo, "id_cedula": id_cedula,
     }
-    _registrar_cola(COLA.crear, job_id, tipo, id_cedula, identidad)
+    creado = _registrar_cola(COLA.crear, tipo, id_cedula, identidad or "")
+    job_cola = creado.get("id") if isinstance(creado, dict) else None
+    if job_cola:
+        # La cola tiene maquina de estados: pedido -> en_cola -> corriendo.
+        _registrar_cola(COLA.pasar, job_cola, "en_cola")
+        _registrar_cola(COLA.pasar, job_cola, "corriendo")
 
     def correr():
         job = JOBS[job_id]
         try:
-            job["result"] = trabajo(_pausar_factory(job_id))
+            job["result"] = trabajo(_pausar_factory(job_id, job_cola))
             job["status"] = "listo"
-            _registrar_cola(COLA.pasar, job_id, "listo")
+            if job_cola:
+                _registrar_cola(COLA.pasar, job_cola, "listo")
         except Exception as e:
             job["status"] = "error"
             job["error"] = str(e)
-            _registrar_cola(COLA.pasar, job_id, "error", str(e)[:200])
+            if job_cola:
+                _registrar_cola(COLA.pasar, job_cola, "error", str(e)[:200])
             traceback.print_exc()
 
     threading.Thread(target=correr, daemon=True).start()
