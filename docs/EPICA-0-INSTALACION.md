@@ -30,3 +30,42 @@ Fecha: 15/12/2026. Sobre `C:\Users\Torso\asistente_juridico` (main).
 
 - Entregar la clave temporal en persona; el primer ingreso obliga a cambiarla.
 - En la PC de Jr y del Socio se repite lo mismo con su persona (no se crean acá).
+
+## PENDIENTE CRITICO: identidad de las 5 cedulas sin confirmar
+
+`estado.fijar_cadena` graba **definitivamente**. Hermes fijo "Santiago" en las 5
+cedulas asumiendo que era la unica persona del estudio, **sin preguntar**.
+
+Esa identidad es la que `verificar_cadena` usa para decidir con que perfil se
+firma y que se rechaza. Si alguna de las 5 era de Jr o del Socio, quedo mal
+asignada.
+
+- **NO usar el portal para firmar ni presentar** hasta que Santiago confirme de
+  quien es cada una.
+- Revertir: copiar `estado.json.bak-antes-identidad` sobre `estado.json` y
+  reiniciar el asistente.
+
+## Cuenta de prueba (para Lisandro)
+
+```
+usuario: prueba    clave: Prueba2026!    debe_cambiar=0
+ve: 0 cedulas (no es duena de ninguna)
+```
+
+Borrar cuando termina la prueba:
+
+```python
+from portal import db
+db.borrar_persona('prueba')     # o: DELETE FROM personas WHERE persona_id='prueba'
+```
+
+La clave de santiago se entrega en persona; el archivo
+`claves-portal-temporales.txt` se borra despues de entregarlo.
+
+## md5 del config.py real
+
+```
+antes (pre-epica 0):  b7534a97208b67e09b869de535b3ff61   5.650 bytes
+despues (con PORTAL_*): 66ea5234940f63c26d1fac6739cef00f   6.194 bytes
+backup:  C:\Users\Torso\work\config-REAL.bak-20261215-1820
+```
