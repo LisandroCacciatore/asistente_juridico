@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guion de demo — Estudio Segovia</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         color: #111; line-height: 1.5; font-size: 10.5pt; margin: 0; padding: 24px; }
+  h1 { font-size: 20pt; margin: 0 0 2px; letter-spacing: -0.02em; }
+  .sub { color: #666; font-size: 9.5pt; margin-bottom: 18px; }
+  h2 { font-size: 13pt; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 2px solid #111; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt;
+         background: #f1f1f1; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt;
+        background: #f6f6f6; border: 1px solid #ddd; border-radius: 5px;
+        padding: 8px 10px; margin: 8px 0; white-space: pre-wrap; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #ccc; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; }
+  blockquote { margin: 8px 0; padding: 6px 10px; border-left: 3px solid #111; background: #fafafa; }
+  .warn { border-left: 3px solid #b45309; background: #fff7ed; padding: 8px 10px; margin: 10px 0; }
+  .check { list-style: none; padding-left: 0; }
+  .check li:before { content: "☐ "; }
+  .break { page-break-before: always; }
+  .foot { margin-top: 24px; border-top: 1px solid #ccc; padding-top: 8px; color: #666; font-size: 8.5pt; }
+  @media print { body { padding: 0; } h2 { page-break-after: avoid; } table { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>Guion de demo — Estudio Segovia</h1>
+<div class="sub">20 minutos · Santiago Segovia · tres pestañas: la web, el asistente y el portal</div>
+
+<h2>Antes de empezar</h2>
+<ul class="check">
+  <li>Landing abierta: <code>lisandrocacciatore.github.io/Segovia_landing/</code></li>
+  <li>Asistente: <code>localhost:8000</code></li>
+  <li>Portal: <code>localhost:8100</code> y una <b>ventana incógnita</b> para el segundo usuario</li>
+  <li>Archivo de prueba a mano: <code>C:\Users\Torso\work\pdf-prueba-sin-firma.pdf</code></li>
+</ul>
+<div class="warn"><b>Usuarios del portal (en minúscula, el placeholder engaña):</b>
+<code>santiago</code> · <code>jr</code> · <code>socio</code> — clave <code>Demo1234!</code></div>
+
+<h2>Bloque 1 · La web (5 min)</h2>
+<ul>
+  <li>Los <b>10 artículos</b> del blog, con su FAQ al pie.</li>
+  <li><b>Testimonios reales</b> de Google y la <b>matrícula</b> visible.</li>
+  <li>Horarios 8 a 16.</li>
+  <li>El formulario <b>abre WhatsApp</b> con la consulta escrita.</li>
+</ul>
+<blockquote>“Todo esto ya está publicado, y lo escribiste vos.”</blockquote>
+
+<h2>Bloque 2 · El asistente (5 min)</h2>
+<ul>
+  <li>Dashboard con las cédulas y su estado.</li>
+  <li>Botón <b>Exportar reporte</b> → baja el CSV.</li>
+</ul>
+<blockquote>“Es lo que ya usás. Ahora además exporta y avisa cuando algo se traba.”</blockquote>
+<p><b>No entrar</b> en SISFE ni firmar nada.</p>
+
+<h2 class="break">Bloque 3 · El portal (7 min)</h2>
+
+<h3>a) Cada uno ve lo suyo</h3>
+<p>Ventana normal: <code>santiago</code> → <b>5 cédulas</b>. Ventana incógnita: <code>jr</code> → <b>2 cédulas</b>.</p>
+<p>Con la sesión de <code>jr</code>, abrir otra pestaña en <code>localhost:8100/api/cedulas/demo-1</code> → <b>404</b>.</p>
+
+<h3>b) El flujo completo: lo que hay que presentar</h3>
+<pre>asistente genera  →  abogado firma en FirmAr  →  portal sube el firmado  →  asistente presenta</pre>
+<ol>
+  <li>El asistente <b>baja las novedades</b> de SISFE y <b>genera la cédula</b> (PDF sin firmar).</li>
+  <li>Vos <b>firmás en FirmAr</b> con tu token. El portal no participa de la firma.</li>
+  <li>En el portal: <b>Subir firmado</b>. Entra el PDF firmado.</li>
+  <li>El asistente <b>presenta</b> en SISFE.</li>
+</ol>
+
+<h3>c) La validación en la subida — el momento fuerte</h3>
+<table>
+  <tr><th>#</th><th>Qué verifica</th><th>Si falla</th></tr>
+  <tr><td>1</td><td>que la cédula exista y sea tuya</td><td>404 (no confirma que exista)</td></tr>
+  <tr><td>2</td><td>que esté <code>generada</code></td><td>La cédula no está en estado 'generada'</td></tr>
+  <tr><td>3</td><td>el archivo</td><td>no empieza con la cabecera PDF / está cifrado / supera el tope</td></tr>
+  <tr><td>4</td><td>el CUIJ</td><td>El CUIJ de la cédula no aparece en el texto del PDF</td></tr>
+  <tr><td>5</td><td>la firma digital</td><td>El PDF no tiene una firma digital válida</td></tr>
+  <tr><td>6</td><td>quién subió</td><td>Otra persona ya subió el PDF de esta cédula</td></tr>
+</table>
+
+<p><b>La demostración:</b> subí a una cédula propia el archivo de prueba (sin firma):</p>
+<pre>El PDF no tiene una firma digital válida (/Sig con /V, /ByteRange y /Contents firmados)</pre>
+<p>El archivo ya contiene el CUIJ <code>PRUEBA-0001</code> (cédula demo-1).</p>
+
+<h3>d) El remate</h3>
+<blockquote>“No entra un PDF cualquiera: tiene que tener firma real, tiene que ser el de esa cédula,
+y no lo puede haber subido otro. Y todo queda en la auditoría.”</blockquote>
+
+<h2>Bloque 4 · Lo que sigue (3 min)</h2>
+<blockquote>“Hoy el portal recibe el PDF firmado y lo registra. El paso siguiente es que el portal ordene
+la firma y la presentación, sin que tengas que salir a FirmAr ni a SISFE. Eso es lo que necesito
+probar con vos y con Jr.”</blockquote>
+<p>Y las decisiones: la <b>casilla del correo</b> y las <b>5 preguntas</b> del plan.</p>
+
+<h2>Lo que NO se muestra</h2>
+<ul>
+  <li><b>n8n</b>: sin credenciales, el webhook no corre.</li>
+  <li><b>SISFE</b>: nada.</li>
+  <li><b>Las 3 cédulas del caso real</b> en el asistente (si hay más gente mirando; el portal usa datos inventados).</li>
+</ul>
+
+<div class="foot">Guion de demo · Estudio Segovia · documento interno. Sin datos de clientes.</div>
+</body>
+</html>
