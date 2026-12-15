@@ -238,3 +238,26 @@ La instalacion queda como tarea futura, con estos pasos:
 3. Generar alli `TOKEN_ASISTENTE` y (si corre el portal) `TOKEN_PORTAL`,
    sin imprimirlos.
 4. Probar que un POST sin token da 401 y que el dashboard carga.
+
+## 10. Renombre: "precargar" y estado `precargada` (15/12/2026)
+
+Decision del estudio: el circuito del asistente **termina** en la pantalla
+"Presentacion electronica de cedulas entre partes". La cedula queda precargada
+como **Pendiente de envio** y se detiene; **el envio lo hace siempre una
+persona**.
+
+- `presentar` pasa a llamarse **`precargar`** (en `ACCIONES_PORTAL`).
+- El estado final es **`precargada`** (antes el paso no cambiaba el estado).
+- Sin reintento automatico.
+- Antes de precargar se lee la lista: si ya hay una fila **Pendiente de envio**
+  igual (mismo destinatario y titulo), **no se duplica**: la cedula queda
+  `dudosa` y decide una persona.
+
+## 11. Borrado del PDF: confirmar "Enviada" en SISFE (15/12/2026)
+
+En `marcar_notificada`, antes de borrar el PDF se verifica en SISFE (SOLO
+LECTURA) que la fila figure como **Enviada**.
+
+- Si figura: se borra el PDF y la cedula pasa a `presentada`.
+- Si **no figura** o **no se puede verificar**: el PDF **se conserva** y se
+  avisa; la cedula no pasa a `presentada`.
