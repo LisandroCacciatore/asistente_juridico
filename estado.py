@@ -444,10 +444,10 @@ def marcar_presentada(id_cedula, identidad=None):
     firmado). El registro de que existieron y qué pasó con ellos queda en el
     log de acciones, no en el disco.
 
-    DECISION DEL ESTUDIO (Santiago, 15/12/2026): los PDFs de las cedulas
-    presentadas SE BORRAN. Confirmado explicitamente: no es solo el
-    comportamiento del codigo, es lo que el estudio quiere. Si algun dia
-    cambia, hay que sacar el borrado de aca.
+    INFORMADO POR LISANDRO (15/12/2026): los PDFs de las cedulas presentadas se
+    borran. **Pendiente de confirmacion directa de Santiago**: es irreversible,
+    y la respuesta la dio Lisandro, no Santiago. Hasta confirmarlo, no tomarlo
+    como cerrado. Si Santiago pide conservarlos, hay que sacar el borrado.
     """
     cedula = obtener_cedula(id_cedula) or {}
     _actualizar(id_cedula, estado="presentada", fecha_presentada=_ahora())
