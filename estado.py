@@ -443,6 +443,12 @@ def marcar_presentada(id_cedula, identidad=None):
     Marca la cédula como presentada Y borra los PDF locales (original y
     firmado) — ya cumplieron su función. El registro de que existieron
     y qué pasó con ellos queda en el log de acciones, no en el disco.
+
+    Confirmado por Lisandro el 15/12/2026: los PDFs de las cédulas presentadas
+    se borran. El borrado ocurre SOLO cuando la persona confirma que presentó
+    en SISFE (`marcar_notificada`), nunca al hacer clic: si la presentación
+    falla o queda dudosa, el PDF se conserva. Queda el registro (fecha, estado,
+    identidad), no el archivo.
     """
     cedula = obtener_cedula(id_cedula) or {}
     _actualizar(id_cedula, estado="presentada", fecha_presentada=_ahora())
