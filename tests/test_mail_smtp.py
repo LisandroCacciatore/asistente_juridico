@@ -27,7 +27,7 @@ class SMTPFalso:
     instancias = []
 
     def __init__(self, host, port, timeout=None):
-        self.host, self.port = host, port
+        self.host, self.port, self.timeout = host, port, timeout
         self.llamadas = []
         self.mensaje = None
         SMTPFalso.instancias.append(self)
@@ -94,3 +94,31 @@ def test_falla_de_smtp_se_convierte_en_ErrorSMTP():
     with pytest.raises(mail_smtp.ErrorSMTP) as e:
         mail_smtp.enviar("Asunto", "Cuerpo", ["a@ejemplo.test"], cfg=CFG, smtp_cls=Roto)
     assert "No se pudo mandar el correo" in str(e.value)
+
+
+def test_starttls_va_antes_del_login():
+    """Sin starttls no se manda nada: no hay envío en claro."""
+    SMTPFalso.instancias.clear()
+    mail_smtp.enviar("asunto", "cuerpo", ["a@b.test"], cfg=CFG, smtp_cls=SMTPFalso)
+    llamadas = [c[0] if isinstance(c, tuple) else c for c in SMTPFalso.instancias[0].llamadas]
+    assert llamadas.index("starttls") < llamadas.index("login")
+
+
+def test_timeout_configurado():
+    SMTPFalso.instancias.clear()
+    mail_smtp.enviar("asunto", "cuerpo", ["a@b.test"], cfg=CFG, smtp_cls=SMTPFalso)
+    assert SMTPFalso.instancias[0].timeout == 20
+
+
+class SMTPQueRechaza(SMTPFalso):
+    def login(self, user, password):
+        import smtplib
+        raise smtplib.SMTPAuthenticationError(535, b"Username and Password not accepted")
+
+
+def test_error_no_expone_la_password():
+    """El mensaje de error no puede llevar la contraseña."""
+    SMTPFalso.instancias.clear()
+    with pytest.raises(mail_smtp.ErrorSMTP) as e:
+        mail_smtp.enviar("asunto", "cuerpo", ["a@b.test"], cfg=CFG, smtp_cls=SMTPQueRechaza)
+    assert CFG["password"] not in str(e.value)
