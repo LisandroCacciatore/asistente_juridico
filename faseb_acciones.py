@@ -10,13 +10,13 @@ código, "presentar en SISFE" es la acción `notificar_sisfe`; `presentar` es el
 nombre de cara al usuario y acá se traduce.
 """
 
-ACCIONES_PORTAL = frozenset({"traer_novedades", "firmar_lote", "presentar"})
+ACCIONES_PORTAL = frozenset({"traer_novedades", "firmar_lote", "precargar"})
 
 # nombre pedido por el portal -> acción interna
 _INTERNA = {
     "traer_novedades": "traer_novedades",
     "firmar_lote": "firmar_lote",
-    "presentar": "notificar_sisfe",
+    "precargar": "notificar_sisfe",
 }
 
 

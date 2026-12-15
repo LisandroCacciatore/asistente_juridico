@@ -56,6 +56,17 @@ def _subida_falsa(monkeypatch, resultado):
         return resultado
 
     monkeypatch.setattr(sisfe_notificar, "subir", falso)
+    monkeypatch.setattr(
+        sisfe_notificar, "hay_pendiente_igual",
+        lambda *a, **k: {"ok": True, "pendiente": False, "avisos": []})
+
+
+def _enviada_falsa(monkeypatch, enviada=True):
+    import sisfe_notificar
+    def falso(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None):
+        return {"ok": enviada, "enviada": enviada,
+                "avisos": [] if enviada else ["La fila no figura como Enviada."]}
+    monkeypatch.setattr(sisfe_notificar, "verificar_enviada", falso)
 
 
 def _ok():
@@ -73,7 +84,7 @@ def test_el_pdf_no_se_borra_al_hacer_clic(monkeypatch, tmp_path):
 
     assert os.path.isfile(firmada), "el planteo del PDF no puede borrarse al subir"
     assert os.path.isfile(original)
-    assert estado.obtener_cedula(id_cedula)["estado"] == "firmada"
+    assert estado.obtener_cedula(id_cedula)["estado"] == "precargada"
 
 
 def test_si_la_presentacion_falla_el_pdf_se_conserva(monkeypatch, tmp_path):
@@ -92,6 +103,7 @@ def test_al_confirmar_queda_el_registro_sin_el_archivo(monkeypatch, tmp_path):
     id_cedula, firmada, original = _cedula_firmada(tmp_path)
     _subida_falsa(monkeypatch, _ok())
     acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})
+    _enviada_falsa(monkeypatch)
 
     acciones.ejecutar("marcar_notificada", {"id_cedula": id_cedula})
 
@@ -103,3 +115,33 @@ def test_al_confirmar_queda_el_registro_sin_el_archivo(monkeypatch, tmp_path):
     entradas = [l for l in estado.leer_log() if l["accion"] == "presentada"]
     assert entradas, "tiene que quedar el registro de la presentacion"
     assert entradas[0]["id"] == id_cedula
+
+
+def test_si_en_sisfe_no_figura_enviada_el_pdf_se_conserva(monkeypatch, tmp_path):
+    """Decision 15/12/2026: antes de borrar hay que ver «Enviada» en SISFE."""
+    id_cedula, firmada, original = _cedula_firmada(tmp_path)
+    _subida_falsa(monkeypatch, _ok())
+    acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})
+    _enviada_falsa(monkeypatch, enviada=False)
+
+    with pytest.raises(acciones.AccionError) as e:
+        acciones.ejecutar("marcar_notificada", {"id_cedula": id_cedula})
+
+    assert "Enviada" in str(e.value)
+    assert os.path.isfile(firmada)
+    assert estado.obtener_cedula(id_cedula)["estado"] != "presentada"
+
+
+def test_si_ya_hay_una_fila_pendiente_igual_no_se_duplica(monkeypatch, tmp_path):
+    """Decision 15/12/2026: no se duplica; la cedula queda dudosa."""
+    import sisfe_notificar
+    id_cedula, _, _ = _cedula_firmada(tmp_path)
+    _subida_falsa(monkeypatch, _ok())
+    monkeypatch.setattr(sisfe_notificar, "hay_pendiente_igual",
+                        lambda *a, **k: {"ok": True, "pendiente": True, "avisos": []})
+
+    with pytest.raises(acciones.AccionError) as e:
+        acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})
+
+    assert "dudosa" in str(e.value).lower()
+    assert estado.obtener_cedula(id_cedula)["estado"] == "dudosa"

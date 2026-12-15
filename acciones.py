@@ -375,6 +375,17 @@ def notificar_sisfe(datos, pausar=None):
     if pausar:
         pausar = sesion.pausar_con_identidad(pausar, identidad)
 
+    if id_cedula:
+        dup = sisfe_notificar.hay_pendiente_igual(
+            cuij, caratula=caratula, pausar=pausar, perfil=perfil)
+        if dup.get("pendiente"):
+            estado_app.marcar_dudosa(
+                id_cedula,
+                "Ya hay una fila «Pendiente de envio» igual en SISFE: no se duplica.")
+            raise AccionError(
+                "Ya hay una fila «Pendiente de envio» igual en SISFE. No se "
+                "duplica: la cédula quedó marcada como dudosa para revisar.")
+
     r = sisfe_notificar.subir(ruta, cuij, caratula=caratula, pausar=pausar, perfil=perfil)
     if not r.get("ok"):
         raise AccionError("No quedó cargada: " + (" ".join(r.get("avisos") or [])
@@ -402,11 +413,13 @@ def notificar_sisfe(datos, pausar=None):
 def marcar_notificada(datos, pausar=None):
     """El abogado confirma que apretó NOTIFICAR: ahí se cierra la cédula.
 
-    Es el único camino que la da por presentada, y lo dispara una persona
-    después de hacerlo en el portal — no el sistema por su cuenta.
+    Antes de borrar el PDF se confirma en SISFE (SOLO LECTURA) que la fila
+    quedo como «Enviada». Si no figura o no se puede verificar, el PDF se
+    conserva y se avisa (decision del estudio, 15/12/2026).
     """
     import estado as estado_app
     import sesion
+    import sisfe_notificar
 
     id_cedula = (datos.get("id_cedula") or "").strip()
     cedula = estado_app.obtener_cedula(id_cedula)
@@ -414,6 +427,17 @@ def marcar_notificada(datos, pausar=None):
         raise AccionError("No encuentro esa cédula en el registro.")
 
     identidad = sesion.identidad_para_el_acto(datos.get("identidad"))
+    perfil = sesion.perfil_de(identidad)
+
+    r = sisfe_notificar.verificar_enviada(
+        cedula.get("cuij", ""), caratula=cedula.get("caratula", ""),
+        pausar=pausar, perfil=perfil)
+    if not r.get("enviada"):
+        detalle = " ".join(r.get("avisos") or []) or "sin detalle"
+        raise AccionError(
+            "No pude confirmar en SISFE que la fila figure como «Enviada»: "
+            + detalle + " El PDF se conserva.")
+
     estado_app.registrar_log("notificada_en_sisfe", id_cedula,
                              cedula.get("caratula", ""), cedula.get("cuij", ""),
                              identidad=identidad)

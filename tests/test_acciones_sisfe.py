@@ -64,7 +64,17 @@ def _subida_falsa(monkeypatch, resultado):
         return resultado
 
     monkeypatch.setattr(sisfe_notificar, "subir", falso)
+    monkeypatch.setattr(
+        sisfe_notificar, "hay_pendiente_igual",
+        lambda *a, **k: {"ok": True, "pendiente": False, "avisos": []})
     return llamadas
+
+
+def _enviada_falsa(monkeypatch, enviada=True):
+    def falso(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None):
+        return {"ok": enviada, "enviada": enviada,
+                "avisos": [] if enviada else ["La fila no figura como Enviada."]}
+    monkeypatch.setattr(sisfe_notificar, "verificar_enviada", falso)
 
 
 def _resultado_ok(**extra):
@@ -215,7 +225,7 @@ def test_si_el_portal_no_quedo_listo_avisa_y_no_marca_nada(monkeypatch, tmp_path
 #  La cédula cargada sigue a la vista
 # ============================================================
 
-def test_cargarla_en_el_sisfe_no_la_saca_de_la_pantalla(monkeypatch, tmp_path):
+def test_cargarla_en_el_sisfe_la_deja_precargada(monkeypatch, tmp_path):
     """El dashboard dibuja generada/firmada/presentada: si el paso le
     cambiara el estado, la cédula desaparecería de todas las secciones y
     el abogado no tendría dónde apretar «ya la notifiqué»."""
@@ -225,7 +235,7 @@ def test_cargarla_en_el_sisfe_no_la_saca_de_la_pantalla(monkeypatch, tmp_path):
     acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})
 
     cedula = estado.obtener_cedula(id_cedula)
-    assert cedula["estado"] == "firmada"                 # sigue en «a presentar»
+    assert cedula["estado"] == "precargada"
     assert cedula["sisfe_cargada"] is True
     assert cedula["sisfe_descripcion"] == "16/09/2026"
 
@@ -252,6 +262,7 @@ def test_confirmar_la_notificacion_cierra_la_cedula_y_borra_los_pdf(monkeypatch,
     id_cedula, firmada = _cedula_firmada(tmp_path)
     _subida_falsa(monkeypatch, _resultado_ok())
     acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})
+    _enviada_falsa(monkeypatch)
 
     r = acciones.ejecutar("marcar_notificada", {"id_cedula": id_cedula})
 
@@ -278,6 +289,7 @@ def test_el_dispatcher_conoce_las_dos_acciones(monkeypatch, tmp_path):
     id_cedula, _ = _cedula_firmada(tmp_path)
     _subida_falsa(monkeypatch, _resultado_ok())
     assert acciones.ejecutar("notificar_sisfe", {"id_cedula": id_cedula})["ok"] is True
+    _enviada_falsa(monkeypatch)
     assert acciones.ejecutar("marcar_notificada", {"id_cedula": id_cedula})["ok"] is True
 
 

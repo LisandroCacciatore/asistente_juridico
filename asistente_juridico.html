@@ -696,7 +696,7 @@ const STAGES = [
   {key:"presentado",cap:"Presentado"}
 ];
 // Índice de la última etapa cumplida, según el estado de la cédula.
-const REACHED = { generada:1, firmada:3, presentada:5 };
+const REACHED = { generada:1, firmada:3, precargada:5, presentada:5 };
 
 // Lista de pasos: primero los por venir (con la aclaración de cada puerta),
 // después los ya cumplidos (atenuados, con ✓).
@@ -821,7 +821,7 @@ function filaCedula(c, cerrada){
 function renderFilas(){
   const firmar     = cedulas.filter(c=>c.estado==="generada");
   const presentar  = cedulas.filter(c=>c.estado==="firmada");
-  const presentadas= cedulas.filter(c=>c.estado==="presentada");
+  const presentadas= cedulas.filter(c=>c.estado==="presentada"||c.estado==="precargada");
 
   document.getElementById("firmar").innerHTML = firmar.length
     ? firmar.map(c=>filaCedula(c)).join("")
