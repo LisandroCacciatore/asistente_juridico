@@ -148,3 +148,46 @@ lo muestre como firmado.
 | Error al firmar | el token de FirmAr no está conectado en esa PC |
 
 Nunca copiar `config.py` de otra PC: cada instalación tiene sus claves.
+
+## 10. Como se actualiza el asistente
+
+Cuando hay cambios en el repo, hay dos caminos:
+
+**Con Git (recomendado):**
+
+```bash
+cd C:\Users\<usuario>\asistente_juridico
+git pull --ff-only origin main
+pip install -r requirements.txt     # solo si cambiaron las dependencias
+```
+
+**Sin Git (zip):** descargar el zip de `main` y pisar los archivos **menos**
+`config.py`, `estado.json`, `log_acciones.jsonl`, `portal.db`, `portal_uploads/`
+y las carpetas `chrome_profile_*`. Si se pisa todo, se pierde la configuracion,
+el estado y las sesiones.
+
+**Que se conserva siempre** (no se toca en una actualizacion):
+
+| Que | Donde | Por que |
+|---|---|---|
+| `config.py` | raiz del repo | tiene los tokens y PERSONAS de esa PC |
+| `estado.json` | raiz (o la ruta del config) | las cedulas y su estado |
+| `log_acciones.jsonl` | junto al estado | la auditoria |
+| `portal.db` | raiz (o PORTAL_DB) | las cuentas del portal |
+| `portal_uploads/` | raiz (o PORTAL_UPLOADS) | los PDF firmados |
+| `chrome_profile_*` | raiz | las sesiones de SISFE y FirmAr |
+
+Ninguno de esos esta versionado: `git pull` no los toca.
+
+## 11. Verificar la instalacion
+
+Antes de usarlo (y despues de una actualizacion), correr:
+
+```bash
+python verificar_instalacion.py
+```
+
+Es de **solo lectura**: no modifica nada. Imprime **OK** o **FALTA** por item:
+version de Python, dependencias, Chrome, perfil de Chrome propio, variables del
+config (solo los nombres, nunca los valores), tokens no vacios y los puertos
+8000 y 8100 libres.
