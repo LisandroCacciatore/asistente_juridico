@@ -320,6 +320,18 @@ def verificar_cadena(id_cedula, identidad):
 #  SISFE: subir la cédula firmada (Fase 6)
 # ============================================================
 
+def _datos_de_fila(cedula):
+    """Destinatario, titulo y fecha para distinguir LA fila en SISFE."""
+    dest = ""
+    if cedula.get("dest"):
+        dest = (cedula["dest"][0] or {}).get("n", "")
+    return {
+        "destinatario": dest,
+        "titulo": cedula.get("sisfe_descripcion") or cedula.get("tipoLabel") or "",
+        "fecha": cedula.get("sisfe_fecha") or "",
+    }
+
+
 def notificar_sisfe(datos, pausar=None):
     """Carga la cédula firmada en el SISFE y deja todo listo para notificar.
 
@@ -377,7 +389,8 @@ def notificar_sisfe(datos, pausar=None):
 
     if id_cedula:
         dup = sisfe_notificar.hay_pendiente_igual(
-            cuij, caratula=caratula, pausar=pausar, perfil=perfil)
+            cuij, caratula=caratula, pausar=pausar, perfil=perfil,
+            **_datos_de_fila(estado_app.obtener_cedula(id_cedula) or {}))
         if dup.get("pendiente"):
             estado_app.marcar_dudosa(
                 id_cedula,
@@ -431,7 +444,7 @@ def marcar_notificada(datos, pausar=None):
 
     r = sisfe_notificar.verificar_enviada(
         cedula.get("cuij", ""), caratula=cedula.get("caratula", ""),
-        pausar=pausar, perfil=perfil)
+        pausar=pausar, perfil=perfil, **_datos_de_fila(cedula))
     if not r.get("enviada"):
         detalle = " ".join(r.get("avisos") or []) or "sin detalle"
         raise AccionError(

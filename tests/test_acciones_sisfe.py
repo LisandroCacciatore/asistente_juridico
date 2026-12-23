@@ -71,7 +71,7 @@ def _subida_falsa(monkeypatch, resultado):
 
 
 def _enviada_falsa(monkeypatch, enviada=True):
-    def falso(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None):
+    def falso(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None, **k):
         return {"ok": enviada, "enviada": enviada,
                 "avisos": [] if enviada else ["La fila no figura como Enviada."]}
     monkeypatch.setattr(sisfe_notificar, "verificar_enviada", falso)
