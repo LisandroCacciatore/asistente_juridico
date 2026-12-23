@@ -444,7 +444,8 @@ def marcar_notificada(datos, pausar=None):
 
     r = sisfe_notificar.verificar_enviada(
         cedula.get("cuij", ""), caratula=cedula.get("caratula", ""),
-        pausar=pausar, perfil=perfil, **_datos_de_fila(cedula))
+        pausar=pausar, perfil=perfil, **_datos_de_fila(cedula),
+        reintentos=3, espera=2)
     if not r.get("enviada"):
         detalle = " ".join(r.get("avisos") or []) or "sin detalle"
         raise AccionError(

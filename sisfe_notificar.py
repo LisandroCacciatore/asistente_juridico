@@ -623,7 +623,8 @@ def _leer_filas(page, id_exp, pausar):
 
 
 def verificar_enviada(cuij, caratula=None, destinatario=None, titulo=None,
-                      fecha=None, usar_chrome=True, pausar=None, perfil=None):
+                      fecha=None, usar_chrome=True, pausar=None, perfil=None,
+                      reintentos=1, espera=0):
     """Lee la lista y dice si la fila de esta cedula figura como «Enviada».
 
     SOLO LECTURA. Decision 15/12/2026: antes de borrar el PDF hay que confirmar
@@ -640,25 +641,32 @@ def verificar_enviada(cuij, caratula=None, destinatario=None, titulo=None,
         devolver["avisos"].append(
             "Sin destinatario, titulo ni fecha no puedo distinguir la fila.")
         return devolver
-    try:
-        with abrir_navegador(usar_chrome=usar_chrome, perfil=perfil) as (ctx, page):
-            if not _entrar(page, pausar):
-                devolver["avisos"].append("No se inicio la sesion del SISFE.")
+    import time as _time
+    ultimo = None
+    for intento in range(max(1, int(reintentos))):
+        try:
+            with abrir_navegador(usar_chrome=usar_chrome, perfil=perfil) as (ctx, page):
+                if not _entrar(page, pausar):
+                    devolver["avisos"] = ["No se inicio la sesion del SISFE."]
+                    return devolver
+                id_exp = _id_del_expediente(page, cuij, pausar)
+                if not id_exp:
+                    devolver["avisos"] = ["No encontre el expediente en SISFE."]
+                    return devolver
+                for texto in _leer_filas(page, id_exp, pausar):
+                    if "enviada" in texto.lower():
+                        if _fila_coincide(texto, destinatario, titulo, fecha):
+                            devolver.update(ok=True, enviada=True, avisos=[])
+                            return devolver
+                devolver["avisos"] = ["La fila no figura como «Enviada» en SISFE."]
                 return devolver
-            id_exp = _id_del_expediente(page, cuij, pausar)
-            if not id_exp:
-                devolver["avisos"].append("No encontre el expediente en SISFE.")
-                return devolver
-            for texto in _leer_filas(page, id_exp, pausar):
-                if "enviada" in texto.lower():
-                    if _fila_coincide(texto, destinatario, titulo, fecha):
-                        devolver.update(ok=True, enviada=True)
-                        return devolver
-            devolver["avisos"].append("La fila no figura como «Enviada» en SISFE.")
-            return devolver
-    except Exception as e:
-        devolver["avisos"].append(f"No pude verificar en SISFE: {e}")
-        return devolver
+        except Exception as e:
+            ultimo = e
+            if intento + 1 < max(1, int(reintentos)):
+                _time.sleep(espera)
+                continue
+    devolver["avisos"] = [f"No pude verificar en SISFE: {ultimo}"]
+    return devolver
 
 
 def hay_pendiente_igual(cuij, caratula=None, destinatario=None, titulo=None,
