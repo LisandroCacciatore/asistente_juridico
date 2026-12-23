@@ -67,3 +67,38 @@ def test_hay_pendiente_igual_distingue_otra_parte(monkeypatch):
     r = sn.hay_pendiente_igual("21-00000011-1", destinatario="Caja Forense",
                                titulo="Notificacion del decreto", fecha="16/12/2026")
     assert r["pendiente"] is False
+
+
+def test_reintenta_si_sisfe_no_responde(monkeypatch):
+    """Si SISFE no responde, reintenta antes de rendirse (sin tocar el PDF)."""
+    intentos = {"n": 0}
+
+    def abrir(*a, **k):
+        intentos["n"] += 1
+        if intentos["n"] < 3:
+            raise RuntimeError("SISFE no responde")
+        return _Ctx()
+
+    monkeypatch.setattr(sn, "abrir_navegador", abrir)
+    monkeypatch.setattr(sn, "_entrar", lambda page, pausar: True)
+    monkeypatch.setattr(sn, "_id_del_expediente", lambda *a: "1")
+    monkeypatch.setattr(sn, "_leer_filas", lambda *a: [FILA])
+
+    r = sn.verificar_enviada("21-00000011-1", destinatario="Caja Forense",
+                             titulo="Notificacion del decreto", fecha="16/12/2026",
+                             reintentos=3, espera=0)
+    assert r["enviada"] is True
+    assert intentos["n"] == 3
+
+
+def test_si_falla_siempre_no_confirma(monkeypatch):
+    def abrir(*a, **k):
+        raise RuntimeError("SISFE no responde")
+
+    monkeypatch.setattr(sn, "abrir_navegador", abrir)
+    r = sn.verificar_enviada("21-00000011-1", destinatario="Caja Forense",
+                             titulo="Notificacion del decreto", fecha="16/12/2026",
+                             reintentos=2, espera=0)
+    assert r["enviada"] is False
+    assert r["ok"] is False
+    assert "no pude verificar" in r["avisos"][0].lower()
