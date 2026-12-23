@@ -600,36 +600,58 @@ if __name__ == "__main__":
         sys.exit(2)
 
 
-def verificar_enviada(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None):
+def _fila_coincide(texto, destinatario=None, titulo=None, fecha=None):
+    """¿La fila de la lista corresponde a esta cedula?
+
+    Compara destinatario + titulo + fecha (normalizados). No alcanza con el
+    CUIJ ni con la caratula: en un mismo expediente puede haber varias
+    cedulas y las filas se parecen entre si.
+    """
+    t = _clave(texto)
+    partes = [_clave(x) for x in (destinatario, titulo, fecha) if x]
+    if not partes:
+        return False
+    return all(p in t for p in partes)
+
+
+def _leer_filas(page, id_exp, pausar):
+    """Abre la lista de cedulas del expediente y devuelve los textos."""
+    page.goto(SISFE_NOTIF_ENTRADA.format(id=id_exp))
+    page.wait_for_load_state("domcontentloaded")
+    filas = page.locator("table tbody tr")
+    return [filas.nth(i).inner_text() or "" for i in range(filas.count())]
+
+
+def verificar_enviada(cuij, caratula=None, destinatario=None, titulo=None,
+                      fecha=None, usar_chrome=True, pausar=None, perfil=None):
     """Lee la lista y dice si la fila de esta cedula figura como «Enviada».
 
     SOLO LECTURA. Decision 15/12/2026: antes de borrar el PDF hay que confirmar
-    en SISFE que la fila quedo «Enviada». Si no figura o no se puede verificar,
-    el PDF se conserva.
+    que la fila figure «Enviada», comparando destinatario + titulo + fecha.
+    Si no figura o no se puede verificar, el PDF se conserva.
     """
     pausar = pausar or pausa_humana
     devolver = {"ok": False, "enviada": False, "avisos": []}
-    clave = _clave(caratula or "")
     cuij = normalizar_cuij(cuij) or (cuij or "").strip()
     if not cuij:
         devolver["avisos"].append("Sin CUIJ no puedo buscar la fila en SISFE.")
         return devolver
+    if not any((destinatario, titulo, fecha)):
+        devolver["avisos"].append(
+            "Sin destinatario, titulo ni fecha no puedo distinguir la fila.")
+        return devolver
     try:
         with abrir_navegador(usar_chrome=usar_chrome, perfil=perfil) as (ctx, page):
             if not _entrar(page, pausar):
-                devolver["avisos"].append("No se inició la sesión del SISFE.")
+                devolver["avisos"].append("No se inicio la sesion del SISFE.")
                 return devolver
             id_exp = _id_del_expediente(page, cuij, pausar)
             if not id_exp:
-                devolver["avisos"].append("No encontré el expediente en SISFE.")
+                devolver["avisos"].append("No encontre el expediente en SISFE.")
                 return devolver
-            page.goto(SISFE_NOTIF_ENTRADA.format(id=id_exp))
-            page.wait_for_load_state("domcontentloaded")
-            filas = page.locator("table tbody tr")
-            for i in range(filas.count()):
-                texto = filas.nth(i).inner_text() or ""
+            for texto in _leer_filas(page, id_exp, pausar):
                 if "enviada" in texto.lower():
-                    if not clave or clave in _clave(texto):
+                    if _fila_coincide(texto, destinatario, titulo, fecha):
                         devolver.update(ok=True, enviada=True)
                         return devolver
             devolver["avisos"].append("La fila no figura como «Enviada» en SISFE.")
@@ -639,31 +661,28 @@ def verificar_enviada(cuij, caratula=None, usar_chrome=True, pausar=None, perfil
         return devolver
 
 
-def hay_pendiente_igual(cuij, caratula=None, usar_chrome=True, pausar=None, perfil=None):
+def hay_pendiente_igual(cuij, caratula=None, destinatario=None, titulo=None,
+                        fecha=None, usar_chrome=True, pausar=None, perfil=None):
     """Lee la lista y dice si YA hay una fila «Pendiente de envio» igual.
 
-    Si la hay, no se carga otra: se marca dudoso (decision 15/12/2026).
+    Compara destinatario + titulo + fecha. Si la hay, no se carga otra: se
+    marca dudoso (decision 15/12/2026).
     """
     pausar = pausar or pausa_humana
     devolver = {"ok": False, "pendiente": False, "avisos": []}
-    clave = _clave(caratula or "")
     cuij = normalizar_cuij(cuij) or (cuij or "").strip()
     try:
         with abrir_navegador(usar_chrome=usar_chrome, perfil=perfil) as (ctx, page):
             if not _entrar(page, pausar):
-                devolver["avisos"].append("No se inició la sesión del SISFE.")
+                devolver["avisos"].append("No se inicio la sesion del SISFE.")
                 return devolver
             id_exp = _id_del_expediente(page, cuij, pausar)
             if not id_exp:
-                devolver["avisos"].append("No encontré el expediente en SISFE.")
+                devolver["avisos"].append("No encontre el expediente en SISFE.")
                 return devolver
-            page.goto(SISFE_NOTIF_ENTRADA.format(id=id_exp))
-            page.wait_for_load_state("domcontentloaded")
-            filas = page.locator("table tbody tr")
-            for i in range(filas.count()):
-                texto = filas.nth(i).inner_text() or ""
+            for texto in _leer_filas(page, id_exp, pausar):
                 if "pendiente" in texto.lower():
-                    if not clave or clave in _clave(texto):
+                    if _fila_coincide(texto, destinatario, titulo, fecha):
                         devolver.update(ok=True, pendiente=True)
                         return devolver
             devolver["ok"] = True
