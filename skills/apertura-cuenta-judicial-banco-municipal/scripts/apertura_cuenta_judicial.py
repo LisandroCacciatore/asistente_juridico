@@ -16,7 +16,7 @@
 #
 #  Uso:
 #    python apertura_cuenta_judicial.py --cuij 21-00000012-2 \
-#        --out "C:/ruta/salida" [--caratula "SOSA C/ ..." ]
+#        --out "C:/ruta/salida" [--caratula "EJEMPLO C/ ..." ]
 #
 #  ⚠ Selectores de SISFE marcados ⬅ VALIDAR: verificar contra el
 #    portal real en la primera corrida (misma política que el

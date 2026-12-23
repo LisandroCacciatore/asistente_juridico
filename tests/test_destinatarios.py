@@ -208,7 +208,7 @@ def test_un_solo_destinatario_da_una_sola_cedula(tmp_path, monkeypatch):
 # ============================================================
 ACTA_PERITO = (
     'ACTA DE SORTEO. En la ciudad de Reconquista, siendo dia y hora de audiencia y por '
-    'estar asi ordenado en los autos caratulados: "LUCERO RAMON ANIBAL C/ PREVENCION '
+    'estar asi ordenado en los autos caratulados: "EJEMPLO C/ PREVENCION '
     'ART SA S/ ENFERMEDAD PROFESIONAL" 21-00000014-4, se procede al sorteo de un Perito '
     'Médico y Contador de la lista para nombramientos de oficio, acto seguido resulta '
     'sorteado el profesional PERITO DEMO ALFA con domicilio sito en calle Demostrada '
@@ -252,7 +252,7 @@ def test_el_destinatario_de_la_cedula_de_peritos_es_el_perito():
     """No las partes: si se ofrecieran, saldría una cédula a nombre de quien no va."""
     r = acciones.detectar_destinatarios({"texto": ACTA_PERITO})
     assert r["tipo"] == "peritos"
-    assert r["caratula"] == "LUCERO RAMON ANIBAL C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL"
+    assert r["caratula"] == "EJEMPLO C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL"
     assert [d["nombre"] for d in r["destinatarios"]] == [
         "PERITO DEMO ALFA", "PERITO DEMO BETA"]
     assert r["destinatarios"][0]["domicilio"] == "Demostrada N° 100"

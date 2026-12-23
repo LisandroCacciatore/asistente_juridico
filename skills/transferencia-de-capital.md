@@ -26,7 +26,7 @@ Guardar las rutas de estos dos PDF: se usan para el paquete completo (Opción 2)
 ## Paso 1 — Extraer datos de los dos archivos
 
 **Del Informe de Saldos (banco de ORIGEN):**
-- `caratula`: la del informe, **expandiendo abreviaturas** y normalizando ("C" suelto → "C/", agregar "S/ {Motivo}" si la carátula no trae el objeto; ej. "ARCE ANIBAL TOMAS C PONCE OSCAR RUBEN" + Motivo "COBRO DE PESOS" → "ARCE ANIBAL TOMAS C/ PONCE OSCAR RUBEN S/ COBRO DE PESOS").
+- `caratula`: la del informe, **expandiendo abreviaturas** y normalizando ("C" suelto → "C/", agregar "S/ {Motivo}" si la carátula no trae el objeto; ej. "EJEMPLO C EJEMPLO" + Motivo "COBRO DE PESOS" → "EJEMPLO C/ EJEMPLO S/ COBRO DE PESOS").
 - `cuij`: los 11 dígitos del CUIJ con formato `21-XXXXXXXX-X` (ej. `21000000155` → `21-00000015-5`).
 - `cuenta_judicial`: "Nro. de cuenta".
 - `cbu_origen`: el CBU del informe.
@@ -88,7 +88,7 @@ Ejemplo de `datos.json` (caso fuera de Rosario, otro banco, sin CUIL):
 
 ```json
 {
-  "caratula": "ARCE ANIBAL TOMAS C/ PONCE OSCAR RUBEN S/ COBRO DE PESOS",
+  "caratula": "EJEMPLO C/ EJEMPLO S/ COBRO DE PESOS",
   "cuij": "21-00000015-5",
   "expte_interno": "", "omitir_expte": true,
   "juzgado_desc": "Juzgado de Primera Instancia de Distrito en lo Civil, Comercial y Laboral de San Jorge",

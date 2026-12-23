@@ -235,7 +235,7 @@ def test_extraer_fuero(texto, esperado):
 #  Modelo del SISFE para el Art. 51 (16/09/2026)
 # ------------------------------------------------------------
 #  Comparado contra una cédula real del portal: Juzgado en lo Laboral Nº 8
-#  de Rosario, "ESCOBAR YAMIL MARTIN C/ DEMANDADO DEMO'S PIZZAS SRL", 07/04/2026.
+#  de Rosario, "EJEMPLO C/ DEMANDADO DEMO'S PIZZAS SRL", 07/04/2026.
 #  Los datos de acá abajo son los de ese caso.
 # ============================================================
 def _plano(ruta):
@@ -247,7 +247,7 @@ def _plano(ruta):
 def caso51():
     return {
         "nominacion": "8", "ciudad": "Rosario", "fuero": "LABORAL",
-        "caratula": "ESCOBAR YAMIL MARTIN C/ DEMANDADO DEMO'S PIZZAS SRL S/ COBRO DE PESOS",
+        "caratula": "EJEMPLO C/ DEMANDADO DEMO'S PIZZAS SRL S/ COBRO DE PESOS",
         "cuij": "21-00000013-3",
         "juez": "Silvana Laura Quagliatti", "secretario": "Pedro Daniel Herrero",
         "fecha_decreto": "07/04/2026",
@@ -320,7 +320,7 @@ def test_c51_no_imprime_la_fecha_arriba_ni_la_duplica(tmp_path, caso51):
 def caso_perito():
     return {
         "nominacion": "", "ciudad": "Reconquista", "fuero": "LABORAL",
-        "caratula": "LUCERO RAMON ANIBAL C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL",
+        "caratula": "EJEMPLO C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL",
         "cuij": "21-00000014-4", "fecha_decreto": "",
         "juez": "Jorgelina Yedro", "secretario": "Leonardo Cristófoli",
         "texto_decreto": ("En la ciudad de Reconquista, siendo dia y hora de audiencia, "

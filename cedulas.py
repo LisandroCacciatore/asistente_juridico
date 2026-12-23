@@ -24,7 +24,7 @@ ARTICULO 66. Además de la notificación a su apoderado en el domicilio legal, e
 # La cédula al perito designado es LA COMÚN + este bloque. Lo definió
 # Santiago el 16/09/2026 y sale de una cédula real del SISFE (Juzgado de
 # Primera Instancia de Distrito en lo Laboral de la Localidad de Reconquista,
-# "LUCERO RAMON ANIBAL C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL").
+# "EJEMPLO C/ PREVENCION ART SA S/ ENFERMEDAD PROFESIONAL").
 # La frase de la designación es de la plantilla del portal, no del decreto:
 # el decreto (el acta del sorteo) termina en "Todo por ante mi que doy fe.-".
 PERITOS_INTIMACION = (

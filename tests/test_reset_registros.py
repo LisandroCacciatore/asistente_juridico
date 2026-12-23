@@ -31,8 +31,8 @@ def _leer(ruta):
 
 def test_vacia_cedulas_y_conserva_pendientes(tmp_path):
     pendientes = [
-        {"id": "p1", "caratula": "PEREZ C/ ART"},
-        {"id": "p2", "caratula": "GOMEZ C/ PROVINCIA"},
+        {"id": "p1", "caratula": "EJEMPLO C/ ART"},
+        {"id": "p2", "caratula": "EJEMPLO C/ PROVINCIA"},
     ]
     _escribir(tmp_path / "estado.json", {
         "cedulas": [{"id": "c1"}, {"id": "c2"}],
