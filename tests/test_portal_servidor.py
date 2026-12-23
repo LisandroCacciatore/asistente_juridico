@@ -1449,3 +1449,25 @@ def test_no_muestra_descarga_si_el_pdf_esta_fuera_de_uploads(portal, tmp_path):
     ])
     html = portal.cliente.get("/panel").text
     assert "Descargar firmado" not in html
+
+
+# --- Estado precargada (decision 15/12/2026) ----------------------
+def test_una_cedula_precargada_se_ve_y_se_filtra(portal):
+    """El portal tiene que manejar `precargada` sin romper listas ni filtros."""
+    _login(portal)
+    _sembrar_cedula(portal, estado="precargada")
+    r = portal.cliente.get("/api/cedulas")
+    assert r.status_code == 200
+    assert len(r.json()["cedulas"]) == 1
+    f = portal.cliente.get("/api/cedulas?estado=precargada")
+    assert len(f.json()["cedulas"]) == 1
+    otra = portal.cliente.get("/api/cedulas?estado=presentada")
+    assert otra.json()["cedulas"] == []
+    assert portal.cliente.get("/api/cedulas/c1").status_code == 200
+
+
+def test_no_se_puede_subir_un_pdf_a_una_precargada(portal):
+    """Una cedula precargada ya esta en SISFE: no se le sube otro PDF."""
+    _login(portal)
+    _sembrar_cedula(portal, estado="precargada")
+    assert _subir(portal).status_code == 409
