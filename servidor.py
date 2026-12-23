@@ -269,6 +269,13 @@ def _lanzar(tipo, id_cedula, trabajo, identidad=None):
             if job_cola:
                 _registrar_cola(COLA.pasar, job_cola, "error", str(e)[:200])
             traceback.print_exc()
+            # Aviso por mail (sin datos del expediente): si el SMTP no esta
+            # configurado, avisos.avisar_trabajo_trabado devuelve False y sigue.
+            try:
+                import avisos
+                avisos.avisar_trabajo_trabado(tipo, str(e)[:150])
+            except Exception:
+                pass
 
     threading.Thread(target=correr, daemon=True).start()
     return job_id
