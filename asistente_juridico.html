@@ -547,6 +547,15 @@
     <div class="card" id="presentar"></div>
   </div>
 
+  <!-- Precargadas: ya estan en SISFE pero FALTA que la persona envie -->
+  <div class="section" id="precargadasSeccion" style="display:none">
+    <div class="section-head">
+      <h2>Precargadas: falta enviar en SISFE</h2>
+      <span class="count" id="precargadasCount"></span>
+    </div>
+    <div class="card" id="precargadas"></div>
+  </div>
+
   <!-- Presentadas (cerradas, atenuadas) -->
   <div class="section" id="presentadasSeccion" style="display:none">
     <div class="section-head">
@@ -821,7 +830,8 @@ function filaCedula(c, cerrada){
 function renderFilas(){
   const firmar     = cedulas.filter(c=>c.estado==="generada");
   const presentar  = cedulas.filter(c=>c.estado==="firmada");
-  const presentadas= cedulas.filter(c=>c.estado==="presentada"||c.estado==="precargada");
+  const precargadas= cedulas.filter(c=>c.estado==="precargada");
+  const presentadas= cedulas.filter(c=>c.estado==="presentada");
 
   document.getElementById("firmar").innerHTML = firmar.length
     ? firmar.map(c=>filaCedula(c)).join("")
@@ -835,6 +845,12 @@ function renderFilas(){
   document.getElementById("presentar").innerHTML = presentar.map(c=>filaCedula(c)).join("");
   document.getElementById("presentarCount").textContent = presentar.length===1
     ? "1 expediente — ya firmada" : presentar.length + " expedientes — ya firmadas";
+
+  const secC = document.getElementById("precargadasSeccion");
+  secC.style.display = precargadas.length ? "" : "none";
+  document.getElementById("precargadas").innerHTML = precargadas.map(c=>filaCedula(c,true)).join("");
+  document.getElementById("precargadasCount").textContent =
+    precargadas.length + (precargadas.length===1?" expediente — falta enviar":" expedientes — faltan enviar");
 
   const secD = document.getElementById("presentadasSeccion");
   secD.style.display = presentadas.length ? "" : "none";
